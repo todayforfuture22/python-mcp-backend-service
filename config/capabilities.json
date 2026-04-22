@@ -1,0 +1,74 @@
+{
+  "servers": {
+    "weather": {
+      "transport": "stdio",
+      "command": "python",
+      "args": ["servers/weather_server.py"]
+    },
+    "notes": {
+      "transport": "stdio",
+      "command": "python",
+      "args": ["servers/notes_server.py"]
+    }
+  },
+  "capabilities": [
+    {
+      "id": "weather_lookup",
+      "server_id": "weather",
+      "kind": "lookup",
+      "description": "Get current weather conditions for a city including temperature, condition and rain probability.",
+      "supports": ["weather", "forecast", "temperature", "rain", "umbrella", "outside conditions"],
+      "examples": [
+        "What is the weather in London?",
+        "Will it rain in Paris today?"
+      ],
+      "tools": [
+        {
+          "name": "get_weather",
+          "description": "Retrieve current weather for a city.",
+          "argument_schema": {
+            "city": "string"
+          }
+        }
+      ],
+      "entities": ["city", "location"],
+      "max_calls": 2
+    },
+    {
+      "id": "notes_search",
+      "server_id": "notes",
+      "kind": "retrieval",
+      "description": "Search notes and retrieve note details for knowledge lookup and note inspection.",
+      "supports": ["notes", "documents", "knowledge", "find", "retrieve", "search", "meeting notes"],
+      "examples": [
+        "Find the note about FastAPI auth.",
+        "Search notes for deployment runbook."
+      ],
+      "tools": [
+        {
+          "name": "search_notes",
+          "description": "Search notes by semantic topic or keyword.",
+          "argument_schema": {
+            "query": "string"
+          }
+        },
+        {
+          "name": "get_note",
+          "description": "Get full note contents by note id.",
+          "argument_schema": {
+            "note_id": "string"
+          }
+        }
+      ],
+      "entities": ["note", "document", "topic"],
+      "max_calls": 3
+    }
+  ],
+  "policies": {
+    "default_max_steps": 4,
+    "allowlisted_tools": {
+      "weather": ["get_weather"],
+      "notes": ["search_notes", "get_note"]
+    }
+  }
+}
